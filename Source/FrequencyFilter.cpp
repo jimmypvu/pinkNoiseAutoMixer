@@ -36,12 +36,12 @@ void FrequencyFilter::updateFilters()
 {
     // High-pass filter (removes frequencies below lowFreq)
     auto& highPassFilter = filterChain.get<0>();
-    *highPassFilter.state = *juce::dsp::IIR::Coefficients<float>::makeHighPass(
+    highPassFilter.coefficients = juce::dsp::IIR::Coefficients<float>::makeHighPass(
         currentSampleRate, currentLowFreq, 0.707f);
     
     // Low-pass filter (removes frequencies above highFreq)
     auto& lowPassFilter = filterChain.get<1>();
-    *lowPassFilter.state = *juce::dsp::IIR::Coefficients<float>::makeLowPass(
+    lowPassFilter.coefficients = juce::dsp::IIR::Coefficients<float>::makeLowPass(
         currentSampleRate, currentHighFreq, 0.707f);
 }
 

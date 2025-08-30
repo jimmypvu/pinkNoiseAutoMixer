@@ -4,13 +4,12 @@
 PinkNoiseAutoMixerAudioProcessorEditor::PinkNoiseAutoMixerAudioProcessorEditor (PinkNoiseAutoMixerAudioProcessor& p)
     : AudioProcessorEditor (&p), audioProcessor (p)
 {
-    setSize (600, 500);
+    setSize (600, 400);
 
     // Intensity Slider
     intensitySlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     intensitySlider.setRange (0.0, 1.0, 0.01);
     intensitySlider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 90, 20);
-    intensitySlider.setValue (0.5);
     addAndMakeVisible (&intensitySlider);
 
     intensityLabel.setText ("Intensity", juce::dontSendNotification);
@@ -22,7 +21,6 @@ PinkNoiseAutoMixerAudioProcessorEditor::PinkNoiseAutoMixerAudioProcessorEditor (
     mixVolumeSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     mixVolumeSlider.setRange (-60.0, 0.0, 0.1);
     mixVolumeSlider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 90, 20);
-    mixVolumeSlider.setValue (-12.0);
     mixVolumeSlider.setTextValueSuffix (" dB");
     addAndMakeVisible (&mixVolumeSlider);
 
@@ -31,42 +29,11 @@ PinkNoiseAutoMixerAudioProcessorEditor::PinkNoiseAutoMixerAudioProcessorEditor (
     mixVolumeLabel.setJustificationType (juce::Justification::centred);
     addAndMakeVisible (&mixVolumeLabel);
 
-    // Reference Level ComboBox
-    referenceLevelCombo.addItem ("-18 dB", 1);
-    referenceLevelCombo.addItem ("-12 dB", 2);
-    referenceLevelCombo.addItem ("-6 dB", 3);
-    referenceLevelCombo.setSelectedId (2); // Default to -12 dB
-    addAndMakeVisible (&referenceLevelCombo);
-
-    referenceLevelLabel.setText ("Reference Level", juce::dontSendNotification);
-    referenceLevelLabel.attachToComponent (&referenceLevelCombo, false);
-    referenceLevelLabel.setJustificationType (juce::Justification::centred);
-    addAndMakeVisible (&referenceLevelLabel);
-
-    // Frequency Range ComboBox
-    frequencyRangeCombo.addItem ("Full Range (20Hz-20kHz)", 1);
-    frequencyRangeCombo.addItem ("Music Range (50Hz-15kHz)", 2);
-    frequencyRangeCombo.addItem ("Vocal Range (300Hz-3kHz)", 3);
-    frequencyRangeCombo.addItem ("Mid Range (100Hz-10kHz)", 4);
-    frequencyRangeCombo.setSelectedId (1); // Default to Full Range
-    addAndMakeVisible (&frequencyRangeCombo);
-
-    frequencyRangeLabel.setText ("Frequency Range", juce::dontSendNotification);
-    frequencyRangeLabel.attachToComponent (&frequencyRangeCombo, false);
-    frequencyRangeLabel.setJustificationType (juce::Justification::centred);
-    addAndMakeVisible (&frequencyRangeLabel);
-
-    // Bypass Button
-    bypassButton.setButtonText ("Bypass");
-    bypassButton.setToggleState (false, juce::dontSendNotification);
-    addAndMakeVisible (&bypassButton);
-
     // Attack Time Slider
     attackTimeSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     attackTimeSlider.setRange (1.0, 1000.0, 1.0);
-    attackTimeSlider.setSkewFactorFromMidPoint (50.0); // Logarithmic scaling
+    attackTimeSlider.setSkewFactorFromMidPoint (50.0);
     attackTimeSlider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 90, 20);
-    attackTimeSlider.setValue (10.0);
     attackTimeSlider.setTextValueSuffix (" ms");
     addAndMakeVisible (&attackTimeSlider);
 
@@ -78,9 +45,8 @@ PinkNoiseAutoMixerAudioProcessorEditor::PinkNoiseAutoMixerAudioProcessorEditor (
     // Release Time Slider
     releaseTimeSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     releaseTimeSlider.setRange (10.0, 5000.0, 1.0);
-    releaseTimeSlider.setSkewFactorFromMidPoint (200.0); // Logarithmic scaling
+    releaseTimeSlider.setSkewFactorFromMidPoint (200.0);
     releaseTimeSlider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 90, 20);
-    releaseTimeSlider.setValue (100.0);
     releaseTimeSlider.setTextValueSuffix (" ms");
     addAndMakeVisible (&releaseTimeSlider);
 
@@ -89,18 +55,52 @@ PinkNoiseAutoMixerAudioProcessorEditor::PinkNoiseAutoMixerAudioProcessorEditor (
     releaseTimeLabel.setJustificationType (juce::Justification::centred);
     addAndMakeVisible (&releaseTimeLabel);
 
-    // Connect controls to parameters
-    intensitySlider.onValueChange = [this] { *audioProcessor.intensityParam = (float) intensitySlider.getValue(); };
-    mixVolumeSlider.onValueChange = [this] { *audioProcessor.mixVolumeParam = (float) mixVolumeSlider.getValue(); };
-    referenceLevelCombo.onChange = [this] { *audioProcessor.referenceLevelParam = referenceLevelCombo.getSelectedId() - 1; };
-    frequencyRangeCombo.onChange = [this] { *audioProcessor.frequencyRangeParam = frequencyRangeCombo.getSelectedId() - 1; };
-    bypassButton.onClick = [this] { *audioProcessor.bypassParam = bypassButton.getToggleState(); };
-    attackTimeSlider.onValueChange = [this] { *audioProcessor.attackTimeParam = (float) attackTimeSlider.getValue(); };
-    releaseTimeSlider.onValueChange = [this] { *audioProcessor.releaseTimeParam = (float) releaseTimeSlider.getValue(); };
+    // Reference Level ComboBox
+    referenceLevelCombo.addItem ("-18 dB", 1);
+    referenceLevelCombo.addItem ("-12 dB", 2);
+    referenceLevelCombo.addItem ("-6 dB", 3);
+    addAndMakeVisible (&referenceLevelCombo);
+
+    referenceLevelLabel.setText ("Reference dB", juce::dontSendNotification);
+    referenceLevelLabel.attachToComponent (&referenceLevelCombo, false);
+    referenceLevelLabel.setJustificationType (juce::Justification::centred);
+    addAndMakeVisible (&referenceLevelLabel);
+
+    // Mode Toggle Button
+    modeToggleButton.setButtonText ("Individual Mode");
+    modeToggleButton.setClickingTogglesState (true);
+    modeToggleButton.onStateChange = [this] { modeToggleChanged(); };
+    addAndMakeVisible (&modeToggleButton);
+
+    modeLabel.setText ("Mode (Buss/Individual)", juce::dontSendNotification);
+    modeLabel.attachToComponent (&modeToggleButton, false);
+    modeLabel.setJustificationType (juce::Justification::centred);
+    addAndMakeVisible (&modeLabel);
+
+    // Track Exclusion Label (initially hidden)
+    trackExcludeLabel.setText ("Exclude Tracks:", juce::dontSendNotification);
+    trackExcludeLabel.setJustificationType (juce::Justification::centredLeft);
+    addAndMakeVisible (&trackExcludeLabel);
+    trackExcludeLabel.setVisible (false);
+
+    // Set up parameter attachments for proper persistence
+    intensityAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "intensity", intensitySlider);
+    mixVolumeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "mixvolume", mixVolumeSlider);
+    attackAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "attack", attackTimeSlider);
+    releaseAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "release", releaseTimeSlider);
+    referenceLevelAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(audioProcessor.parameters, "reflevel", referenceLevelCombo);
+    modeToggleAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(audioProcessor.parameters, "mode", modeToggleButton);
+    
+    // Initialize track exclusion controls
+    updateTrackExcludeControls();
+    
+    // Start timer to check for channel count changes
+    startTimer(500); // Check every 500ms
 }
 
 PinkNoiseAutoMixerAudioProcessorEditor::~PinkNoiseAutoMixerAudioProcessorEditor()
 {
+    stopTimer();
 }
 
 void PinkNoiseAutoMixerAudioProcessorEditor::paint (juce::Graphics& g)
@@ -116,37 +116,32 @@ void PinkNoiseAutoMixerAudioProcessorEditor::paint (juce::Graphics& g)
     g.setColour (juce::Colours::lightgrey);
     juce::String helpText = "Intensity: 0% = original levels, 100% = pink noise curve\n"
                            "Mix Volume: Target peak level for the entire mix\n"
-                           "Reference Level: Pink noise standard (-18dB broadcast, -12dB music, -6dB loud)\n"
-                           "Frequency Range: Focus analysis on specific frequency bands\n"
-                           "Attack/Release: Response speed for level changes";
-    g.drawFittedText (helpText, getLocalBounds().removeFromBottom(120), juce::Justification::centred, 5);
+                           "Reference dB: Pink noise standard (-18dB broadcast, -12dB music, -6dB loud)\n"
+                           "Mode: Buss = adjust entire mix, Individual = adjust each track separately";
+    g.drawFittedText (helpText, getLocalBounds().removeFromBottom(80), juce::Justification::centred, 4);
 }
 
 void PinkNoiseAutoMixerAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds();
     area.removeFromTop (50);  // Space for title
-    area.removeFromBottom (120); // Space for help text
+    area.removeFromBottom (80); // Space for help text
     
     auto controlArea = area.reduced (20);
     
-    // Top row: Bypass button and combo boxes
-    auto topRow = controlArea.removeFromTop (40);
-    bypassButton.setBounds (topRow.removeFromRight (80));
+    // Top row: Mode toggle and Reference Level
+    auto topRow = controlArea.removeFromTop (60);
+    auto modeArea = topRow.removeFromLeft (topRow.getWidth() / 2);
+    auto refLevelArea = topRow;
     
-    // Split remaining top row for combo boxes
-    auto comboArea = topRow.reduced (5);
-    auto refLevelArea = comboArea.removeFromLeft (comboArea.getWidth() / 2);
-    auto freqRangeArea = comboArea;
+    modeToggleButton.setBounds (modeArea.reduced (10));
+    referenceLevelCombo.setBounds (refLevelArea.reduced (10));
     
-    referenceLevelCombo.setBounds (refLevelArea.reduced (5));
-    frequencyRangeCombo.setBounds (freqRangeArea.reduced (5));
-    
-    // Main controls area - split into two rows
-    auto mainControlsArea = controlArea.removeFromTop (controlArea.getHeight() - 20);
+    // Main controls area - 2x2 grid
+    auto mainControlsArea = controlArea.removeFromTop (200);
     
     // Top row: Intensity and Mix Volume
-    auto topControlsRow = mainControlsArea.removeFromTop (mainControlsArea.getHeight() / 2);
+    auto topControlsRow = mainControlsArea.removeFromTop (100);
     auto intensityArea = topControlsRow.removeFromLeft (topControlsRow.getWidth() / 2);
     auto mixVolumeArea = topControlsRow;
     
@@ -160,4 +155,100 @@ void PinkNoiseAutoMixerAudioProcessorEditor::resized()
     
     attackTimeSlider.setBounds (attackArea.reduced (10));
     releaseTimeSlider.setBounds (releaseArea.reduced (10));
+    
+    // Track exclusion section (only visible in individual mode)
+    if (modeToggleButton.getToggleState())
+    {
+        auto trackExcludeArea = controlArea;
+        trackExcludeLabel.setBounds (trackExcludeArea.removeFromTop (20));
+        
+        // Arrange track exclusion buttons
+        int numButtons = (int)trackExcludeButtons.size();
+        if (numButtons > 0)
+        {
+            auto buttonsArea = trackExcludeArea.reduced (5);
+            int buttonsPerRow = juce::jmin(4, numButtons);
+            int buttonWidth = buttonsArea.getWidth() / buttonsPerRow;
+            int buttonHeight = 25;
+            
+            for (int i = 0; i < numButtons; ++i)
+            {
+                int row = i / buttonsPerRow;
+                int col = i % buttonsPerRow;
+                int x = col * buttonWidth;
+                int y = row * (buttonHeight + 5);
+                
+                trackExcludeButtons[i]->setBounds (x, y, buttonWidth - 5, buttonHeight);
+            }
+        }
+    }
+}
+
+void PinkNoiseAutoMixerAudioProcessorEditor::updateTrackExcludeControls()
+{
+    // Get the current number of input channels from the processor
+    int numInputChannels = audioProcessor.getTotalNumInputChannels();
+    
+    // Only update if channel count has changed
+    if (numInputChannels == currentChannelCount)
+        return;
+        
+    currentChannelCount = numInputChannels;
+    
+    // Clear existing controls
+    for (auto& button : trackExcludeButtons)
+    {
+        removeChildComponent(button.get());
+    }
+    trackExcludeButtons.clear();
+    trackExcludeAttachments.clear();
+    
+    // Create new controls based on actual channel count
+    // Limit to maxChannels to avoid going beyond our parameter array
+    int channelsToCreate = juce::jmin(numInputChannels, PinkNoiseAutoMixerAudioProcessor::maxChannels);
+    
+    for (int i = 0; i < channelsToCreate; ++i)
+    {
+        // Track exclusion button
+        auto button = std::make_unique<juce::ToggleButton>();
+        button->setButtonText("Exclude Track " + juce::String(i + 1));
+        
+        addAndMakeVisible(button.get());
+        trackExcludeButtons.push_back(std::move(button));
+        
+        // Create parameter attachment
+        juce::String paramID = "exclude" + juce::String(i + 1);
+        auto attachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
+            audioProcessor.parameters, paramID, *trackExcludeButtons[i]);
+        trackExcludeAttachments.push_back(std::move(attachment));
+    }
+    
+    // Update visibility based on mode
+    modeToggleChanged();
+    
+    // Trigger a repaint to update layout
+    resized();
+}
+
+void PinkNoiseAutoMixerAudioProcessorEditor::modeToggleChanged()
+{
+    bool isIndividualMode = modeToggleButton.getToggleState();
+    
+    // Update button text
+    modeToggleButton.setButtonText(isIndividualMode ? "Individual Mode" : "Buss Mode");
+    
+    // Show/hide track exclusion controls
+    trackExcludeLabel.setVisible(isIndividualMode);
+    for (auto& button : trackExcludeButtons)
+    {
+        button->setVisible(isIndividualMode);
+    }
+    
+    resized();
+}
+
+void PinkNoiseAutoMixerAudioProcessorEditor::timerCallback()
+{
+    // Check if channel count has changed and update UI accordingly
+    updateTrackExcludeControls();
 }
